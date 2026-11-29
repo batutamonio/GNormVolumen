@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Errores: rojo claro, legible sobre el fondo oscuro #161616 -->
-    <color name="rojo_error">#FFFF8A80</color>
+    <color name="rojo_error">#FFFF6B6B</color>
     <!-- Avisos (subida limitada): ámbar claro, legible sobre el fondo oscuro #161616 -->
     <color name="ambar_aviso">#FFFFCC80</color>
 </resources>
