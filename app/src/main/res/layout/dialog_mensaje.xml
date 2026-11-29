@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/mensaje_texto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/big_margin"
+        android:paddingTop="@dimen/activity_margin"
+        android:paddingEnd="@dimen/big_margin"
+        android:textSize="@dimen/bigger_text_size" />
+
+</ScrollView>

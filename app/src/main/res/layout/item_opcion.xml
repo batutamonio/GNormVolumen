@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TextView normal (no MyTextView) para que el diálogo no cambie el color de la opción elegida -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/big_margin"
+    android:paddingEnd="@dimen/big_margin">
+
+    <TextView
+        android:id="@+id/opcion_texto"
+        style="@style/OpcionDialogo"
+        android:layout_width="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/opcion_marca"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/bigger_text_size" />
+
+</LinearLayout>

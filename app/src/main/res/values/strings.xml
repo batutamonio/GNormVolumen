@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GNormVolumen</string>
+    <string name="app_launcher_name">GNormVolumen</string>
+
+    <!-- Pantalla principal -->
+    <string name="buscar_historial">Buscar en el historial</string>
+    <string name="historial_vacio">Todavía no has normalizado ninguna carpeta</string>
+    <string name="sin_coincidencias">No hay carpetas que coincidan</string>
+    <string name="elegir_carpeta">Elegir una carpeta</string>
+    <string name="ayer">ayer</string>
+    <string name="con_subcarpetas">%s (con subcarpetas)</string>
+    <string name="en_curso">en curso</string>
+    <string name="cancelado">cancelado</string>
+    <string name="sin_espacio">sin espacio</string>
+    <string name="interrumpido">interrumpido</string>
+    <string name="quitar">Quitar</string>
+    <string name="quitar_del_historial">Quitar del historial</string>
+    <string name="quitado_historial">Quitado del historial</string>
+    <string name="ya_hay_una_en_curso">Ya hay una normalización en curso</string>
+    <string name="no_se_puede_elegir">No se puede abrir el selector de carpetas</string>
+    <string name="subcarpetas">Subcarpetas</string>
+    <string name="incluir_subcarpetas">Incluir subcarpetas</string>
+    <string name="solo_esta_carpeta">Solo esta carpeta</string>
+    <plurals name="pregunta_subcarpetas">
+        <item quantity="one">«%1$s» contiene %2$d subcarpeta (%3$s). ¿Normalizo también sus audios?</item>
+        <item quantity="other">«%1$s» contiene %2$d subcarpetas (%3$s). ¿Normalizo también sus audios?</item>
+    </plurals>
+    <plurals name="pregunta_quitar">
+        <item quantity="one">¿Quitar %d entrada del historial? Los archivos de audio no se tocan.</item>
+        <item quantity="other">¿Quitar %d entradas del historial? Los archivos de audio no se tocan.</item>
+    </plurals>
+    <plurals name="normalizados">
+        <item quantity="one">%d normalizado</item>
+        <item quantity="other">%d normalizados</item>
+    </plurals>
+    <plurals name="saltados">
+        <item quantity="one">%d saltado</item>
+        <item quantity="other">%d saltados</item>
+    </plurals>
+    <plurals name="con_error">
+        <item quantity="one">%d con error</item>
+        <item quantity="other">%d con error</item>
+    </plurals>
+
+    <!-- Revisión de la carpeta -->
+    <string name="buscando_audios">Buscando audios…</string>
+    <string name="no_se_puede_leer_carpeta">No se puede leer la carpeta. Vuelve a elegirla.</string>
+    <string name="carpeta_sin_audios">No hay archivos de audio en esta carpeta</string>
+    <string name="elegir_otra_carpeta">Elegir otra carpeta</string>
+    <string name="aviso_extension">Los archivos que no son .m4a cambiarán de extensión. Las listas de reproducción o marcas de «escuchado» que vayan por nombre de archivo pueden perderse.</string>
+    <string name="carpeta_principal">Carpeta principal</string>
+    <string name="nada_que_normalizar">Nada que normalizar</string>
+    <plurals name="audios">
+        <item quantity="one">%d audio</item>
+        <item quantity="other">%d audios</item>
+    </plurals>
+    <plurals name="ya_normalizados">
+        <item quantity="one">%d ya normalizado</item>
+        <item quantity="other">%d ya normalizados</item>
+    </plurals>
+    <plurals name="no_compatibles">
+        <item quantity="one">%d no compatible</item>
+        <item quantity="other">%d no compatibles</item>
+    </plurals>
+    <plurals name="nombres_repetidos">
+        <item quantity="one">%d con nombre repetido</item>
+        <item quantity="other">%d con nombre repetido</item>
+    </plurals>
+    <plurals name="normalizar_n">
+        <item quantity="one">Normalizar %d audio</item>
+        <item quantity="other">Normalizar %d audios</item>
+    </plurals>
+
+    <!-- Estados de cada audio -->
+    <string name="estado_pendiente">Pendiente</string>
+    <string name="estado_en_curso">En curso…</string>
+    <string name="estado_ya_marcado">Ya normalizado ✓</string>
+    <string name="estado_ya_a_objetivo">Ya a su volumen</string>
+    <string name="estado_corto">Demasiado corto</string>
+    <string name="estado_nombre_repetido">Ya existe el .m4a</string>
+    <string name="estado_no_compatible">No compatible</string>
+    <string name="estado_danado">Archivo dañado</string>
+    <string name="estado_error">Error</string>
+    <string name="subida_limitada">subida limitada</string>
+    <string name="picos_limitados">picos limitados</string>
+
+    <!-- Proceso -->
+    <string name="preparando">Preparando…</string>
+    <string name="normalizando_x_de_y">Normalizando %1$d de %2$d</string>
+    <string name="fase_midiendo">Midiendo sonoridad…</string>
+    <string name="fase_codificando">Codificando AAC %d kbps…</string>
+    <string name="fase_comprobando">Comprobando la copia…</string>
+    <string name="fase_sustituyendo">Sustituyendo el original…</string>
+    <string name="puedes_salir">Puedes salir de la app: sigue en segundo plano con una notificación.</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="seguir">Seguir</string>
+    <string name="cancelar_proceso">Cancelar proceso</string>
+    <string name="pregunta_cancelar">Se descarta el audio en curso y su original queda intacto. Los ya normalizados se conservan.</string>
+    <string name="canal_normalizacion">Normalización</string>
+    <string name="notificacion_terminado">Normalización terminada</string>
+    <string name="notificacion_cancelado">Normalización cancelada</string>
+    <string name="notificacion_sin_espacio">Normalización detenida: no queda espacio</string>
+    <string name="notificacion_tiempo">Normalización detenida por Android</string>
+    <string name="notificacion_interrumpido">Normalización interrumpida</string>
+    <string name="resumen_corto">%1$d normalizados · %2$d saltados · %3$d con error</string>
+
+    <!-- Informe -->
+    <string name="informe_de">Informe · %s</string>
+    <string name="hecho">Hecho</string>
+    <string name="normalizados_titulo">Normalizados</string>
+    <string name="saltados_titulo">Saltados</string>
+    <string name="errores_titulo">Con error</string>
+    <string name="seccion_con_aviso">Con aviso</string>
+    <string name="seccion_errores">Errores</string>
+    <string name="seccion_normalizados">Normalizados</string>
+    <string name="seccion_saltados">Saltados</string>
+    <string name="seccion_sin_procesar">Sin procesar</string>
+    <string name="informe_cancelado">Cancelado por ti: los pendientes siguen intactos.</string>
+    <string name="informe_sin_espacio">Detenido por falta de espacio: los pendientes siguen intactos. Libera espacio y vuelve a elegir la carpeta; los ya hechos se saltarán.</string>
+    <string name="informe_tiempo">Android ha detenido el trabajo en segundo plano tras varias horas. Vuelve a elegir la carpeta para seguir; los ya hechos se saltarán.</string>
+    <string name="informe_interrumpido">Se cortó antes de terminar (el sistema cerró la app). Vuelve a elegir la carpeta para seguir; los ya hechos se saltarán.</string>
+
+    <!-- Detalle de un audio -->
+    <string name="detalle_original">Original: %s</string>
+    <string name="detalle_antes">Antes: %1$s LUFS · pico %2$s dBTP</string>
+    <string name="detalle_despues">Después: %1$s LUFS · pico %2$s dBTP</string>
+    <string name="detalle_ganancia">Ganancia: %s dB</string>
+    <string name="detalle_tope">Necesitaba subir más de %d dB. Se ha limitado para no levantar el ruido de fondo, así que sonará algo más flojo que el resto.</string>
+    <string name="detalle_limitado">Se han limitado los picos para llegar al volumen objetivo.</string>
+    <string name="detalle_ya_a_objetivo">Ya estaba a menos de %1$s LU del objetivo (%2$s LUFS, pico %3$s dBTP), así que no se ha tocado para no perder calidad.</string>
+    <string name="detalle_corto">Dura menos de %d segundos o no tiene sonido medible: no se puede medir su sonoridad de forma fiable.</string>
+    <string name="detalle_nombre_repetido">En la misma carpeta ya existe «%s» y es otro archivo. El original no se ha tocado.</string>
+    <string name="detalle_ya_marcado">Lleva la marca de GNormVolumen de una pasada anterior.</string>
+    <string name="detalle_no_compatible">Android no sabe leer este formato. El original no se ha tocado.</string>
+    <string name="detalle_danado">No se ha podido leer entero. El original no se ha tocado.</string>
+    <string name="detalle_error">Algo ha fallado al escribir el archivo nuevo.</string>
+    <string name="detalle_pendiente">No llegó a procesarse.</string>
+    <string name="detalle_en_curso">Se está normalizando ahora.</string>
+
+    <!-- Ajustes -->
+    <string name="seccion_normalizacion">Normalización</string>
+    <string name="sonoridad_objetivo">Sonoridad objetivo</string>
+    <string name="pico_maximo">Pico máximo</string>
+    <string name="calidad_aac">Calidad AAC</string>
+    <string name="subida_maxima">Subida máxima</string>
+    <string name="valor_lufs">%s LUFS</string>
+    <string name="valor_dbtp">%s dBTP</string>
+    <string name="valor_kbps">%d kbps</string>
+    <string name="valor_db">%d dB</string>
+    <string name="ajustes_durante_proceso">Espera a que termine la normalización en curso</string>
+
+    <!-- Acerca de -->
+    <string name="contacto">Contacto</string>
+    <string name="contacto_texto">Pregúntale a Guzman 🙃</string>
+    <string name="fuentes_titulo">Fuentes</string>
+    <string name="fuentes_valor">Cómo se mide y se ajusta el volumen</string>
+    <string name="fuentes_texto">La sonoridad se mide según la ITU-R BS.1770-4 y la EBU R 128, igual que el filtro loudnorm de ffmpeg: filtro de ponderación K, bloques de 400 ms que avanzan de 100 en 100 ms, umbral absoluto de -70 LUFS y umbral relativo de -10 LU.\n\nEl pico real (dBTP) se calcula con sobremuestreo ×4, porque entre dos muestras puede haber un pico mayor que cualquiera de ellas.\n\nCada audio se sube o se baja entero, con una sola ganancia, hasta la sonoridad objetivo. Si al subir los picos pasaran del máximo, un limitador que se anticipa 5 ms baja el volumen solo en esos picos y lo recupera en unos 100 ms. A diferencia de loudnorm en una pasada, no se comprime el resto de la dinámica.\n\nSe codifica en AAC-LC con el códec de Android, dentro de un contenedor MP4 (.m4a). Más de 2 canales se mezclan a estéreo y las frecuencias por encima de 48 kHz se bajan a 48 kHz.\n\nCada archivo normalizado lleva una marca interna con los valores usados, para saltarlo en pasadas posteriores.\n\nGNormVolumen no se conecta a internet.</string>
+    <string name="faq_1_titulo">¿Qué es un LUFS y por qué -16?</string>
+    <string name="faq_1_texto">LUFS es la unidad de sonoridad: mide lo fuerte que se oye un audio de principio a fin, no sus picos. -16 LUFS es el valor habitual para escuchar en el móvil (podcasts y plataformas de música usan entre -14 y -16). Puedes cambiarlo en Ajustes.</string>
+    <string name="faq_2_titulo">¿Qué hace el limitador de picos?</string>
+    <string name="faq_2_texto">Cuando un audio muy flojo tiene picos altos, subirlo haría que los picos pasaran del máximo y sonaran distorsionados. El limitador baja el volumen solo justo en esos picos, unos milisegundos, y deja el resto igual.</string>
+    <string name="faq_3_titulo">¿Por qué se recodifica a AAC? ¿Pierdo calidad?</string>
+    <string name="faq_3_texto">Para cambiar el volumen hay que reescribir el sonido, y Android solo sabe escribir AAC. A 192 kbps la pérdida es inaudible para casi todo el mundo, pero cada recodificación pierde un poco. Por eso la app no vuelve a tocar lo que ya normalizó.</string>
+    <string name="faq_4_titulo">¿Qué pasa con el archivo original?</string>
+    <string name="faq_4_texto">Se sustituye por el .m4a normalizado, pero solo después de escribir la copia y comprobar que se lee entera y dura lo mismo. Si algo falla, el original se queda como estaba.</string>
+    <string name="faq_5_titulo">¿Por qué se han saltado algunos archivos?</string>
+    <string name="faq_5_texto">Se saltan los que ya llevan la marca de la app, los que ya estaban a menos de 1 LU del objetivo, los que duran menos de 3 segundos y los que tienen al lado un .m4a con el mismo nombre. Toca cualquier archivo del informe para ver el motivo.</string>
+    <string name="faq_6_titulo">¿Por qué un audio ha quedado más flojo que el resto?</string>
+    <string name="faq_6_texto">Si para llegar al objetivo había que subirlo más de la subida máxima (20 dB por defecto), se sube solo eso, porque más levantaría mucho el ruido de fondo. Aparece en «Con aviso» en el informe.</string>
+    <string name="faq_7_titulo">¿Puedo salir de la app mientras trabaja?</string>
+    <string name="faq_7_texto">Sí. Sigue en segundo plano con una notificación de progreso, también con la pantalla apagada. Desde la notificación puedes volver o cancelar. Si se corta, al volver a elegir la carpeta se salta lo ya hecho.</string>
+    <string name="faq_8_titulo">¿Por qué ha cambiado la extensión a .m4a?</string>
+    <string name="faq_8_texto">Es la extensión del AAC. Las etiquetas (título, artista, álbum, pista, carátula…) se copian, pero las listas de reproducción o marcas de «escuchado» que tu reproductor guarde por nombre de archivo pueden perderse para esos archivos.</string>
+</resources>

@@ -1,0 +1,10 @@
+plugins {
+    alias(libs.plugins.android).apply(false)
+    alias(libs.plugins.ksp).apply(false)
+}
+
+tasks.register<Delete>("clean") {
+    delete {
+        rootProject.layout.buildDirectory
+    }
+}
