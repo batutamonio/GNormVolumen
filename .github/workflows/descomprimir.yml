@@ -1,0 +1,42 @@
+name: Descomprimir
+
+# Se lanza al subir un .zip a la raíz de main: extrae su contenido en el
+# repositorio, borra el zip y pone en marcha la compilación.
+on:
+  push:
+    branches: [main]
+    paths: ['*.zip']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  descomprimir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extraer el zip
+        run: |
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "No hay ningún zip que extraer"
+            exit 0
+          fi
+          for z in "${zips[@]}"; do
+            unzip -o "$z" -x '.github/*'
+            git rm -q "$z"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extraer ${zips[*]}" || exit 0
+          git push
+
+      - name: Lanzar la compilación
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --ref main
