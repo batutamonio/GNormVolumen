@@ -20,6 +20,8 @@ class CodificadorAac(
     private val info = MediaCodec.BufferInfo()
     private var pista = -1
     private var muxerIniciado = false
+    /** El códec ya ha devuelto el fin del audio (puede llegar mientras aún se envían datos). */
+    private var finRecibido = false
     private var framesEnviados = 0L
     private var pendiente = ByteBuffer.allocate(65536).order(ByteOrder.nativeOrder())
 
@@ -108,7 +110,7 @@ class CodificadorAac(
 
     private fun sacar(hastaElFinal: Boolean) {
         var vueltas = 0
-        while (true) {
+        while (!finRecibido) {
             val o = codec.dequeueOutputBuffer(info, if (hastaElFinal) 10_000 else 0)
             when {
                 o == MediaCodec.INFO_TRY_AGAIN_LATER -> {
@@ -129,7 +131,10 @@ class CodificadorAac(
                         muxer.writeSampleData(pista, buf, info)
                     }
                     codec.releaseOutputBuffer(o, false)
-                    if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) return
+                    if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) {
+                        finRecibido = true
+                        return
+                    }
                     vueltas = 0
                 }
             }
