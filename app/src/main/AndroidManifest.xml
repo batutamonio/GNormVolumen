@@ -55,6 +55,13 @@
             android:screenOrientation="portrait" />
 
         <activity
+            android:name=".activities.RecortarActivity"
+            android:exported="false"
+            android:label="@string/recortar"
+            android:parentActivityName=".activities.CarpetaActivity"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name=".activities.AjustesActivity"
             android:exported="true"
             android:label="@string/settings"

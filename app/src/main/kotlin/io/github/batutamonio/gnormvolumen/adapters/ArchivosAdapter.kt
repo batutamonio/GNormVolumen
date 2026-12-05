@@ -1,6 +1,7 @@
 package io.github.batutamonio.gnormvolumen.adapters
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -10,13 +11,17 @@ import io.github.batutamonio.gnormvolumen.databinding.ItemArchivoBinding
 import io.github.batutamonio.gnormvolumen.databinding.ItemSeccionBinding
 import io.github.batutamonio.gnormvolumen.extensions.decimal
 import io.github.batutamonio.gnormvolumen.extensions.duracion
+import io.github.batutamonio.gnormvolumen.extensions.ALFA_INACTIVO
 import io.github.batutamonio.gnormvolumen.models.Estado
 import io.github.batutamonio.gnormvolumen.models.Resultado
 import org.fossify.commons.extensions.applyColorFilter
+import org.fossify.commons.extensions.beInvisibleIf
+import org.fossify.commons.extensions.beVisibleIf
 
 /** Lista de audios de una carpeta: en la revisión, durante el proceso y en el informe (con secciones). */
 class ArchivosAdapter(
     private val context: Context,
+    private val alMarcar: (Resultado) -> Unit,
     private val alTocar: (Resultado) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -28,16 +33,21 @@ class ArchivosAdapter(
     private var elementos = listOf<Elemento>()
     private var colorTexto = 0
     private var colorPrimario = 0
+    private var colorVerdeTexto = 0
+    /** En la revisión, los pendientes llevan casilla para elegir cuáles se normalizan. */
+    private var casillas = false
 
     class FilaSeccion(val b: ItemSeccionBinding) : RecyclerView.ViewHolder(b.root)
     class FilaArchivo(val b: ItemArchivoBinding) : RecyclerView.ViewHolder(b.root)
 
-    fun mostrar(lista: List<Elemento>) {
+    fun mostrar(lista: List<Elemento>, conCasillas: Boolean = false) {
         elementos = lista
+        casillas = conCasillas
         notifyDataSetChanged()
     }
 
-    fun colores(texto: Int, primario: Int) {
+    fun colores(texto: Int, primario: Int, verdeTexto: Int) {
+        colorVerdeTexto = verdeTexto
         colorTexto = texto
         colorPrimario = primario
         notifyDataSetChanged()
@@ -57,7 +67,7 @@ class ArchivosAdapter(
         when (val e = elementos[position]) {
             is Elemento.Seccion -> (holder as FilaSeccion).b.seccionTitulo.apply {
                 text = e.titulo
-                setTextColor(colorPrimario)
+                setTextColor(colorVerdeTexto)
             }
             is Elemento.Archivo -> pintar((holder as FilaArchivo).b, e.r)
         }
@@ -75,12 +85,25 @@ class ArchivosAdapter(
             when {
                 estado.esError -> ContextCompat.getColor(context, R.color.rojo_error)
                 normalizado && r.topeSubida -> ContextCompat.getColor(context, R.color.ambar_aviso)
-                estado == Estado.EN_CURSO -> colorPrimario
+                estado == Estado.EN_CURSO -> colorVerdeTexto
                 else -> colorTexto
             }
         )
         b.archivoIcono.applyColorFilter(if (normalizado || estado == Estado.EN_CURSO) colorPrimario else colorTexto)
-        b.root.alpha = if (estado.esSaltado || estado == Estado.NO_COMPATIBLE) 0.5f else 1f
+        b.root.alpha = if (estado.esSaltado || estado == Estado.NO_COMPATIBLE) ALFA_INACTIVO else 1f
+        val conCasilla = casillas && estado == Estado.PENDIENTE
+        b.archivoCasilla.beVisibleIf(conCasilla)
+        b.archivoIcono.beInvisibleIf(conCasilla)
+        if (conCasilla) {
+            b.archivoCasilla.buttonTintList = ColorStateList.valueOf(colorPrimario)
+            b.archivoCasilla.setOnCheckedChangeListener(null)
+            b.archivoCasilla.isChecked = r.elegido
+            b.archivoCasilla.setOnCheckedChangeListener { _, marcado ->
+                r.elegido = marcado
+                alMarcar(r)
+            }
+            b.archivoValor.text = if (r.elegido) context.getString(R.string.estado_pendiente) else ""
+        }
         b.root.setOnClickListener { alTocar(r) }
     }
 

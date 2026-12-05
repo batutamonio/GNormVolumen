@@ -3,16 +3,26 @@ package io.github.batutamonio.gnormvolumen.activities
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import io.github.batutamonio.gnormvolumen.R
 import io.github.batutamonio.gnormvolumen.adapters.ArchivosAdapter
 import io.github.batutamonio.gnormvolumen.adapters.ArchivosAdapter.Elemento
 import io.github.batutamonio.gnormvolumen.databases.AppDatabase
 import io.github.batutamonio.gnormvolumen.databinding.ActivityCarpetaBinding
+import io.github.batutamonio.gnormvolumen.dialogs.PreguntaDialog
 import io.github.batutamonio.gnormvolumen.extensions.config
 import io.github.batutamonio.gnormvolumen.extensions.decimal
+import io.github.batutamonio.gnormvolumen.extensions.pintarPildora
+import io.github.batutamonio.gnormvolumen.extensions.preguntarSubcarpetas
+import io.github.batutamonio.gnormvolumen.extensions.tienePermiso
+import io.github.batutamonio.gnormvolumen.extensions.tomarPermiso
+import io.github.batutamonio.gnormvolumen.extensions.verdeTexto
 import io.github.batutamonio.gnormvolumen.helpers.DURACION_MINIMA_MS
 import io.github.batutamonio.gnormvolumen.helpers.EXTRA_CARPETA
+import io.github.batutamonio.gnormvolumen.helpers.EXTRA_CARPETA_ID
+import io.github.batutamonio.gnormvolumen.helpers.EXTRA_DOCUMENTO
+import io.github.batutamonio.gnormvolumen.helpers.EXTRA_NOMBRE
 import io.github.batutamonio.gnormvolumen.helpers.EXTRA_EJECUCION
 import io.github.batutamonio.gnormvolumen.helpers.EXTRA_SUBCARPETAS
 import io.github.batutamonio.gnormvolumen.helpers.Escaner
@@ -28,7 +38,6 @@ import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
-import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
@@ -60,12 +69,32 @@ class CarpetaActivity : SimpleActivity() {
 
     private val alCambiarProceso: () -> Unit = { refrescarProceso() }
 
+    /** Para volver a elegir la carpeta cuando Android ya no da permiso sobre ella. */
+    private val elegirCarpeta = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) {
+            if (modo == Modo.CARGANDO) finish()
+        } else {
+            tomarPermiso(uri)
+            preguntarSubcarpetas(uri) { incluir ->
+                carpetaUri = uri
+                conSubcarpetas = incluir
+                escanear()
+            }
+        }
+    }
+
+    /** Tras recortar un audio se vuelve a escanear la carpeta para ver el archivo nuevo. */
+    private val recortar = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { resultado ->
+        if (resultado.resultCode == RESULT_OK && modo == Modo.REVISION) escanear(conservarMarcas = true)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         setupEdgeToEdge(padBottomSystem = listOf(binding.carpetaPie))
         setupMaterialScrollListener(binding.carpetaLista, binding.carpetaAppbar)
-        adaptador = ArchivosAdapter(this) { mostrarDetalle(it) }
+        adaptador = ArchivosAdapter(this, { pintarBoton() }) { mostrarDetalle(it) }
+        configurarMenu()
         binding.carpetaLista.adapter = adaptador
         binding.carpetaVacioEnlace.underlineText()
         binding.carpetaVacioEnlace.setOnClickListener { finish() }
@@ -90,6 +119,8 @@ class CarpetaActivity : SimpleActivity() {
             ejecucion != null -> cargarInforme(ejecucion)
             Proceso.ejecucion != null -> {
                 nombreCarpeta = Proceso.ejecucion!!.carpeta
+                carpetaUri = Uri.parse(Proceso.ejecucion!!.carpetaUri)
+                conSubcarpetas = Proceso.ejecucion!!.subcarpetas
                 modo = if (Proceso.activo) Modo.PROCESO else Modo.INFORME
                 pintar()
             }
@@ -103,9 +134,9 @@ class CarpetaActivity : SimpleActivity() {
         updateTextColors(binding.carpetaCoordinator)
         val texto = getProperTextColor()
         val primario = getProperPrimaryColor()
-        adaptador.colores(texto, primario)
+        adaptador.colores(texto, primario, verdeTexto())
         binding.carpetaFastscroller.updateColors(primario)
-        binding.carpetaVacioEnlace.setTextColor(primario)
+        binding.carpetaVacioEnlace.setTextColor(verdeTexto())
         binding.carpetaTarjeta.background?.mutate()?.setTint(getProperBackgroundColor().lightenColor(6))
         binding.carpetaBarra.progressTintList = ColorStateList.valueOf(primario)
         binding.carpetaBarra.progressBackgroundTintList = ColorStateList.valueOf(texto)
@@ -120,9 +151,82 @@ class CarpetaActivity : SimpleActivity() {
         Proceso.dejarDeEscuchar(alCambiarProceso)
     }
 
+    // ---------- Menú ----------
+
+    private fun configurarMenu() {
+        binding.carpetaToolbar.inflateMenu(R.menu.menu_carpeta)
+        binding.carpetaToolbar.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.refrescar -> refrescar()
+                R.id.marcar_todo -> marcarTodo(true)
+                R.id.desmarcar_todo -> marcarTodo(false)
+                else -> return@setOnMenuItemClickListener false
+            }
+            true
+        }
+    }
+
+    private fun pintarMenu() {
+        val menu = binding.carpetaToolbar.menu
+        val hayPendientes = modo == Modo.REVISION && revision.any { it.estadoEnum == Estado.PENDIENTE }
+        menu.findItem(R.id.marcar_todo)?.isVisible = hayPendientes
+        menu.findItem(R.id.desmarcar_todo)?.isVisible = hayPendientes
+        menu.findItem(R.id.refrescar)?.apply {
+            isVisible = carpetaUri != null && (modo == Modo.REVISION || modo == Modo.INFORME)
+            isEnabled = !Proceso.activo
+            icon?.alpha = if (isEnabled) 255 else 102
+        }
+    }
+
+    private fun marcarTodo(marcar: Boolean) {
+        revision.forEach { it.elegido = marcar }
+        pintar()
+    }
+
+    /** Vuelve a escanear la carpeta y lleva a la revisión con las casillas. */
+    private fun refrescar() {
+        if (Proceso.activo) {
+            toast(R.string.ya_hay_una_en_curso)
+            return
+        }
+        val uri = carpetaUri ?: return
+        if (!tienePermiso(uri)) {
+            carpetaPerdida()
+            return
+        }
+        preguntarSubcarpetas(uri) { incluir ->
+            conSubcarpetas = incluir
+            escanear()
+        }
+    }
+
+    /** Android ya no deja abrir la carpeta: avisa y pide elegirla de nuevo. */
+    private fun carpetaPerdida() {
+        PreguntaDialog(
+            this,
+            titulo = nombreCarpeta,
+            mensaje = getString(R.string.carpeta_sin_acceso),
+            si = getString(R.string.elegir_de_nuevo),
+            no = getString(R.string.cancelar)
+        ) { elegir ->
+            if (!elegir) {
+                if (modo == Modo.CARGANDO) finish()
+                return@PreguntaDialog
+            }
+            try {
+                elegirCarpeta.launch(carpetaUri)
+            } catch (e: Exception) {
+                toast(R.string.no_se_puede_elegir)
+                if (modo == Modo.CARGANDO) finish()
+            }
+        }
+    }
+
     // ---------- Revisión ----------
 
-    private fun escanear() {
+    private fun escanear(conservarMarcas: Boolean = false) {
+        val desmarcados = if (conservarMarcas) revision.filter { !it.elegido }.map { it.ruta }.toSet() else emptySet()
+        informeDelHistorial = false
         modo = Modo.CARGANDO
         pintar()
         val uri = carpetaUri ?: return
@@ -137,10 +241,10 @@ class CarpetaActivity : SimpleActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (resultado == null) {
-                    toast(R.string.no_se_puede_leer_carpeta)
-                    finish()
+                    carpetaPerdida()
                     return@runOnUiThread
                 }
+                resultado.forEach { if (it.ruta in desmarcados) it.elegido = false }
                 revision = resultado
                 modo = Modo.REVISION
                 pintar()
@@ -149,13 +253,16 @@ class CarpetaActivity : SimpleActivity() {
     }
 
     private fun empezar() {
-        val pendientes = revision.count { it.estadoEnum == Estado.PENDIENTE }
+        val pendientes = revision.count { it.estadoEnum == Estado.PENDIENTE && it.elegido }
         if (pendientes == 0 || Proceso.activo) return
+        // Los pendientes sin marcar no entran en esta pasada
+        val lista = revision.filter { it.estadoEnum != Estado.PENDIENTE || it.elegido }
+        lista.forEachIndexed { i, r -> r.orden = i }
         handlePermission(PERMISSION_POST_NOTIFICATIONS) {
             // Sin permiso de notificaciones también funciona; solo no se ve el progreso fuera de la app
             val e = Ejecucion(carpeta = nombreCarpeta, carpetaUri = carpetaUri.toString(), subcarpetas = conSubcarpetas)
-            revision.forEach { it.ejecucionUuid = e.uuid }
-            Proceso.preparar(e, revision)
+            lista.forEach { it.ejecucionUuid = e.uuid }
+            Proceso.preparar(e, lista)
             NormalizarService.iniciar(this)
             modo = Modo.PROCESO
             pintar()
@@ -199,6 +306,8 @@ class CarpetaActivity : SimpleActivity() {
                     return@runOnUiThread
                 }
                 nombreCarpeta = e.carpeta
+                carpetaUri = Uri.parse(e.carpetaUri)
+                conSubcarpetas = e.subcarpetas
                 revision = lista
                 finalHistorial = runCatching { Final.valueOf(e.final) }.getOrDefault(Final.TERMINADO)
                 modo = Modo.INFORME
@@ -234,6 +343,7 @@ class CarpetaActivity : SimpleActivity() {
             Modo.INFORME -> pintarInforme(lista)
         }
         pintarBoton()
+        pintarMenu()
     }
 
     private fun pintarRevision(lista: List<Resultado>) {
@@ -249,7 +359,7 @@ class CarpetaActivity : SimpleActivity() {
         binding.carpetaEstado.beVisible()
         val cambianExtension = lista.any { it.estadoEnum == Estado.PENDIENTE && !it.nombre.endsWith(".m4a", ignoreCase = true) }
         binding.carpetaAviso.beVisibleIf(cambianExtension)
-        adaptador.mostrar(lista.map { Elemento.Archivo(it) })
+        adaptador.mostrar(lista.map { Elemento.Archivo(it) }, true)
     }
 
     private fun pintarProceso(lista: List<Resultado>) {
@@ -313,7 +423,7 @@ class CarpetaActivity : SimpleActivity() {
         val primario = getProperPrimaryColor()
         when (modo) {
             Modo.REVISION -> {
-                val pendientes = revision.count { it.estadoEnum == Estado.PENDIENTE }
+                val pendientes = revision.count { it.estadoEnum == Estado.PENDIENTE && it.elegido }
                 binding.carpetaPie.beVisibleIf(revision.isNotEmpty())
                 boton.text = if (pendientes > 0) resources.getQuantityString(R.plurals.normalizar_n, pendientes, pendientes) else getString(R.string.nada_que_normalizar)
                 boton.isEnabled = pendientes > 0
@@ -338,17 +448,8 @@ class CarpetaActivity : SimpleActivity() {
         }
     }
 
-    private fun pildora(boton: com.google.android.material.button.MaterialButton, primario: Int, relleno: Boolean) {
-        if (relleno) {
-            boton.backgroundTintList = ColorStateList.valueOf(if (boton.isEnabled) primario else getProperTextColor().let { (it and 0x00FFFFFF) or 0x33000000 })
-            boton.setTextColor(if (boton.isEnabled) primario.getContrastColor() else getProperTextColor())
-            boton.strokeWidth = 0
-        } else {
-            boton.backgroundTintList = ColorStateList.valueOf(0)
-            boton.setTextColor(primario)
-            boton.strokeColor = ColorStateList.valueOf(getProperTextColor().let { (it and 0x00FFFFFF) or 0x66000000 })
-            boton.strokeWidth = resources.displayMetrics.density.toInt().coerceAtLeast(1)
-        }
+    private fun pildora(boton: com.google.android.material.button.MaterialButton, @Suppress("UNUSED_PARAMETER") primario: Int, relleno: Boolean) {
+        pintarPildora(boton, relleno)
     }
 
     // ---------- Detalle ----------
@@ -374,13 +475,26 @@ class CarpetaActivity : SimpleActivity() {
             Estado.PENDIENTE -> getString(R.string.detalle_pendiente)
             Estado.EN_CURSO -> getString(R.string.detalle_en_curso)
         }
-        ConfirmationDialog(
-            this,
-            message = texto,
-            positive = org.fossify.commons.R.string.ok,
-            negative = 0,
-            dialogTitle = if (r.estadoEnum == Estado.NORMALIZADO) r.nombreFinal else r.nombre
-        ) {}
+        val titulo = if (r.estadoEnum == Estado.NORMALIZADO) r.nombreFinal else r.nombre
+        // Recortar solo en la revisión, con el archivo recién leído de la carpeta
+        val recortable = modo == Modo.REVISION && (r.estadoEnum == Estado.PENDIENTE || r.estadoEnum == Estado.YA_MARCADO)
+        if (recortable) {
+            ConfirmationDialog(this, message = texto, positive = R.string.recortar, negative = R.string.cerrar, dialogTitle = titulo) {
+                abrirRecorte(r)
+            }
+        } else {
+            ConfirmationDialog(this, message = texto, positive = org.fossify.commons.R.string.ok, negative = 0, dialogTitle = titulo) {}
+        }
+    }
+
+    private fun abrirRecorte(r: Resultado) {
+        val uri = carpetaUri ?: return
+        recortar.launch(Intent(this, RecortarActivity::class.java).apply {
+            putExtra(EXTRA_CARPETA, uri.toString())
+            putExtra(EXTRA_DOCUMENTO, r.documentoId)
+            putExtra(EXTRA_CARPETA_ID, r.carpetaId)
+            putExtra(EXTRA_NOMBRE, r.nombre)
+        })
     }
 
     private fun detalleTecnico(r: Resultado) = if (r.detalle.isNotEmpty()) "\n\n${r.detalle}" else ""

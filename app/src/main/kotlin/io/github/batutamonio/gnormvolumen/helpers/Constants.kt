@@ -46,6 +46,12 @@ const val EXTRA_CARPETA = "carpeta"
 const val EXTRA_SUBCARPETAS = "subcarpetas"
 const val EXTRA_EJECUCION = "ejecucion"
 const val EXTRA_SEGUIR = "seguir"
+const val EXTRA_DOCUMENTO = "documento"
+const val EXTRA_CARPETA_ID = "carpeta_id"
+const val EXTRA_NOMBRE = "nombre"
+
+/** Duración mínima de un recorte. */
+const val RECORTE_MINIMO_MS = 1000L
 
 const val CANAL_NOTIFICACION = "normalizacion"
 const val ID_NOTIFICACION = 1

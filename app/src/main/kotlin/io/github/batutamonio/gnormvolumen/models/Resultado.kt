@@ -37,6 +37,8 @@ data class Resultado(
     @Ignore var documentoId: String = ""
     @Ignore var carpetaId: String = ""
     @Ignore var tamano: Long = 0
+    /** Marcado en la revisión para normalizarlo. Solo cuenta en los pendientes. */
+    @Ignore var elegido: Boolean = true
 
     val estadoEnum: Estado get() = runCatching { Estado.valueOf(estado) }.getOrDefault(Estado.ERROR)
 

@@ -72,6 +72,13 @@
         <item quantity="other">Normalizar %d audios</item>
     </plurals>
 
+    <string name="normalizar_este">Normalizar este audio</string>
+    <string name="marcar_todo">Marcar todo</string>
+    <string name="desmarcar_todo">Desmarcar todo</string>
+    <string name="refrescar">Refrescar</string>
+    <string name="carpeta_sin_acceso">Android ya no deja abrir esta carpeta: puede que se haya movido, borrado o que se haya quitado el permiso. Vuelve a elegirla.</string>
+    <string name="elegir_de_nuevo">Elegir de nuevo</string>
+
     <!-- Estados de cada audio -->
     <string name="estado_pendiente">Pendiente</string>
     <string name="estado_en_curso">En curso…</string>
@@ -137,6 +144,32 @@
     <string name="detalle_error">Algo ha fallado al escribir el archivo nuevo.</string>
     <string name="detalle_pendiente">No llegó a procesarse.</string>
     <string name="detalle_en_curso">Se está normalizando ahora.</string>
+
+    <!-- Recortar -->
+    <string name="recortar">Recortar</string>
+    <string name="cerrar">Cerrar</string>
+    <string name="duracion_x">Duración: %s</string>
+    <string name="menos_un_segundo">−1 s</string>
+    <string name="mas_un_segundo">+1 s</string>
+    <string name="reproducir">Reproducir</string>
+    <string name="pausa">Pausa</string>
+    <string name="marcar_inicio">Marcar inicio</string>
+    <string name="marcar_fin">Marcar fin</string>
+    <string name="inicio_x">Inicio: %s</string>
+    <string name="fin_x">Fin: %s</string>
+    <string name="queda_x">Queda: %s</string>
+    <string name="guardar">Guardar</string>
+    <string name="guardando">Guardando…</string>
+    <string name="recortado">Recortado</string>
+    <string name="no_se_puede_reproducir">Android no puede reproducir este archivo, así que no se puede recortar.</string>
+    <string name="descartar_marcas">¿Descartar las marcas sin guardar el recorte?</string>
+    <string name="descartar">Descartar</string>
+    <string name="seguir_editando">Seguir editando</string>
+    <string name="error_recortar">No se ha podido recortar.</string>
+    <string name="original_intacto">El original no se ha tocado.</string>
+    <string name="archivo_no_esta">El archivo ya no está en la carpeta</string>
+    <string name="aviso_recorte_sin_perdida">Se corta sin recodificar, sin pérdida de calidad. El corte se ajusta al bloque de audio más cercano (unos 23 ms).</string>
+    <string name="aviso_recorte_recodificar">Se recodifica a AAC %d kbps y queda como .m4a.</string>
 
     <!-- Ajustes -->
     <string name="seccion_normalizacion">Normalización</string>

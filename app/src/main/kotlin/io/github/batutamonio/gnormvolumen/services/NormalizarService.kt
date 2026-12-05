@@ -83,6 +83,8 @@ class NormalizarService : Service() {
         var final = Final.TERMINADO
         try {
             dao.crear(ejecucion, lista)
+            // La fila nueva sustituye a la anterior de la misma carpeta
+            dao.juntarPorCarpeta()
             dao.marcarInterrumpidas(ejecucion.uuid, System.currentTimeMillis())
             val receta = Receta(config.objetivo, config.techo, config.kbps, config.subidaMaxima.toDouble())
             val normalizador = Normalizador(this, Escaner(this, Uri.parse(ejecucion.carpetaUri)), receta)

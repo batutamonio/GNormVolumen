@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/refrescar"
+        android:icon="@drawable/ic_refrescar_vector"
+        android:title="@string/refrescar"
+        android:visible="false"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/marcar_todo"
+        android:title="@string/marcar_todo"
+        android:visible="false"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/desmarcar_todo"
+        android:title="@string/desmarcar_todo"
+        android:visible="false"
+        app:showAsAction="never" />
+</menu>

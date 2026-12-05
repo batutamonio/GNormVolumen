@@ -9,15 +9,16 @@ import io.github.batutamonio.gnormvolumen.R
 import io.github.batutamonio.gnormvolumen.adapters.HistorialAdapter
 import io.github.batutamonio.gnormvolumen.databases.AppDatabase
 import io.github.batutamonio.gnormvolumen.databinding.ActivityMainBinding
-import io.github.batutamonio.gnormvolumen.dialogs.PreguntaDialog
 import io.github.batutamonio.gnormvolumen.helpers.EXTRA_CARPETA
 import io.github.batutamonio.gnormvolumen.helpers.EXTRA_EJECUCION
 import io.github.batutamonio.gnormvolumen.helpers.EXTRA_SEGUIR
 import io.github.batutamonio.gnormvolumen.helpers.EXTRA_SUBCARPETAS
-import io.github.batutamonio.gnormvolumen.helpers.Escaner
 import io.github.batutamonio.gnormvolumen.helpers.PREFIJO_CACHE
 import io.github.batutamonio.gnormvolumen.helpers.Proceso
 import io.github.batutamonio.gnormvolumen.models.Ejecucion
+import io.github.batutamonio.gnormvolumen.extensions.preguntarSubcarpetas
+import io.github.batutamonio.gnormvolumen.extensions.tomarPermiso
+import io.github.batutamonio.gnormvolumen.extensions.verdeTexto
 import org.fossify.commons.extensions.appLaunched
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getProperBackgroundColor
@@ -59,7 +60,7 @@ class MainActivity : SimpleActivity() {
         binding.mainMenu.updateColors()
         updateTextColors(binding.mainHolder)
         val primario = getProperPrimaryColor()
-        binding.mainVacioEnlace.setTextColor(primario)
+        binding.mainVacioEnlace.setTextColor(verdeTexto())
         binding.mainFastscroller.updateColors(primario)
         binding.mainFab.setColors(getProperTextColor(), primario, getProperBackgroundColor())
         (binding.mainLista.adapter as? HistorialAdapter)?.apply {
@@ -109,7 +110,10 @@ class MainActivity : SimpleActivity() {
 
     private fun cargar() {
         ensureBackgroundThread {
-            val lista = AppDatabase.get(this).historial().ejecuciones()
+            val dao = AppDatabase.get(this).historial()
+            // Una sola fila por carpeta: junta las repetidas de versiones anteriores
+            dao.juntarPorCarpeta()
+            val lista = dao.ejecuciones()
             runOnUiThread {
                 todas = lista
                 pintar()
@@ -163,29 +167,8 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun carpetaElegida(uri: Uri) {
-        try {
-            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-        } catch (_: Exception) {
-        }
-        ensureBackgroundThread {
-            val escaner = Escaner(this, uri)
-            val subcarpetas = try { escaner.subcarpetas() } catch (e: Exception) { emptyList() }
-            val nombre = escaner.nombreCarpeta()
-            runOnUiThread {
-                if (subcarpetas.isEmpty()) {
-                    abrirCarpeta(uri, false)
-                } else {
-                    val lista = subcarpetas.take(3).joinToString(", ") + if (subcarpetas.size > 3) "…" else ""
-                    PreguntaDialog(
-                        this,
-                        titulo = getString(R.string.subcarpetas),
-                        mensaje = resources.getQuantityString(R.plurals.pregunta_subcarpetas, subcarpetas.size, nombre, subcarpetas.size, lista),
-                        si = getString(R.string.incluir_subcarpetas),
-                        no = getString(R.string.solo_esta_carpeta)
-                    ) { incluir -> abrirCarpeta(uri, incluir) }
-                }
-            }
-        }
+        tomarPermiso(uri)
+        preguntarSubcarpetas(uri) { incluir -> abrirCarpeta(uri, incluir) }
     }
 
     private fun abrirCarpeta(uri: Uri, subcarpetas: Boolean) {

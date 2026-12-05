@@ -10,4 +10,7 @@ class Danado(mensaje: String, causa: Throwable? = null) : Exception(mensaje, cau
 class SinEspacio(mensaje: String) : Exception(mensaje)
 
 /** El usuario ha cancelado o el sistema ha pedido parar. */
+/** Falló después de borrar el original: el archivo nuevo quedó con nombre temporal. */
+class OriginalSustituido(mensaje: String) : Exception(mensaje)
+
 class Cancelado : Exception("Cancelado")

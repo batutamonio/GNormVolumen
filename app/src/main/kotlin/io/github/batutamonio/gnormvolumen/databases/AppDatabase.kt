@@ -56,6 +56,20 @@ abstract class HistorialDao {
         borrarResultados(uuids, ahora)
     }
 
+    @Query("UPDATE ejecuciones SET borrada = 1, modificada = :ahora WHERE borrada = 0 AND id NOT IN (SELECT MAX(id) FROM ejecuciones WHERE borrada = 0 GROUP BY carpeta_uri)")
+    abstract fun borrarRepetidas(ahora: Long)
+
+    @Query("UPDATE resultados SET borrada = 1, modificada = :ahora WHERE borrada = 0 AND ejecucion_uuid IN (SELECT uuid FROM ejecuciones WHERE borrada = 1)")
+    abstract fun borrarResultadosHuerfanos(ahora: Long)
+
+    /** Deja una sola fila por carpeta, la más reciente. Las anteriores se marcan como borradas. */
+    @Transaction
+    open fun juntarPorCarpeta() {
+        val ahora = System.currentTimeMillis()
+        borrarRepetidas(ahora)
+        borrarResultadosHuerfanos(ahora)
+    }
+
     /** Las que se quedaron a medias porque el sistema cerró la app. */
     @Query("UPDATE ejecuciones SET final = 'INTERRUMPIDO', modificada = :ahora WHERE final = 'EN_CURSO' AND uuid != :actual")
     abstract fun marcarInterrumpidas(actual: String, ahora: Long)

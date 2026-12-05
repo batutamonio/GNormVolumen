@@ -118,19 +118,48 @@ object EtiquetasMp4 {
         return null
     }
 
-    private fun contiene(datos: ByteArray, patron: ByteArray): Boolean {
-        outer@ for (i in 0..datos.size - patron.size) {
+    private fun contiene(datos: ByteArray, patron: ByteArray): Boolean = posicion(datos, patron, 0) >= 0
+
+    private fun posicion(datos: ByteArray, patron: ByteArray, desde: Int): Int {
+        outer@ for (i in desde..datos.size - patron.size) {
             for (j in patron.indices) if (datos[i + j] != patron[j]) continue@outer
-            return true
+            return i
         }
-        return false
+        return -1
+    }
+
+    /** Texto de la marca de GNormVolumen, o null si no la lleva. */
+    fun leerMarca(context: Context, uri: Uri): String? {
+        return try {
+            context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+                FileInputStream(pfd.fileDescriptor).channel.use { canal ->
+                    leerMoov(canal)?.let { marcaDe(it) }
+                }
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Busca la marca dentro de un átomo moov ya leído. */
+    internal fun marcaDe(moov: ByteArray): String? {
+        val nombre = NOMBRE_MARCA.toByteArray(Charsets.ISO_8859_1)
+        val i = posicion(moov, nombre, 0)
+        if (i < 0) return null
+        // Tras la caja «name» viene la caja «data»: tamaño, «data», tipo (4), idioma (4) y el texto
+        val d = posicion(moov, "data".toByteArray(Charsets.ISO_8859_1), i + nombre.size)
+        if (d < 4) return null
+        val largo = leerInt(moov, d - 4)
+        val inicio = d + 12
+        val fin = d - 4 + largo
+        return if (largo < 16 || fin > moov.size || fin < inicio) null else String(moov, inicio, fin - inicio, Charsets.UTF_8)
     }
 
     /**
      * Copia [origen] (el .m4a que acaba de escribir el codificador) en [destino], con las
-     * [etiquetas] y la [marca] añadidas al átomo moov. Devuelve los bytes escritos.
+     * [etiquetas] y la [marca] (si la hay) añadidas al átomo moov. Devuelve los bytes escritos.
      */
-    fun copiarConEtiquetas(origen: File, destino: OutputStream, etiquetas: Etiquetas, marca: String): Long {
+    fun copiarConEtiquetas(origen: File, destino: OutputStream, etiquetas: Etiquetas, marca: String?): Long {
         RandomAccessFile(origen, "r").use { raf ->
             val canal = raf.channel
             val cajas = cajasPrincipales(canal)
@@ -188,7 +217,7 @@ object EtiquetasMp4 {
     }
 
     /** moov sin su udta anterior y con uno nuevo al final. */
-    private fun moovConEtiquetas(moov: ByteArray, e: Etiquetas, marca: String): ByteArray {
+    private fun moovConEtiquetas(moov: ByteArray, e: Etiquetas, marca: String?): ByteArray {
         val salida = ByteArrayOutputStream(moov.size + 1024)
         var pos = 8
         while (pos + 8 <= moov.size) {
@@ -203,7 +232,7 @@ object EtiquetasMp4 {
         return caja("moov", cuerpo)
     }
 
-    private fun udta(e: Etiquetas, marca: String): ByteArray {
+    private fun udta(e: Etiquetas, marca: String?): ByteArray {
         val ilst = ByteArrayOutputStream()
         fun texto(tipo: String, valor: String?) {
             if (valor != null) ilst.write(caja(tipo, dato(1, valor.toByteArray(Charsets.UTF_8))))
@@ -222,11 +251,13 @@ object EtiquetasMp4 {
             ilst.write(caja("covr", dato(if (png) 14 else 13, img)))
         }
         // Marca de GNormVolumen
-        val libre = ByteArrayOutputStream()
-        libre.write(caja("mean", byteArrayOf(0, 0, 0, 0) + "com.apple.iTunes".toByteArray(Charsets.ISO_8859_1)))
-        libre.write(caja("name", byteArrayOf(0, 0, 0, 0) + NOMBRE_MARCA.toByteArray(Charsets.ISO_8859_1)))
-        libre.write(dato(1, marca.toByteArray(Charsets.UTF_8)))
-        ilst.write(caja("----", libre.toByteArray()))
+        if (marca != null) {
+            val libre = ByteArrayOutputStream()
+            libre.write(caja("mean", byteArrayOf(0, 0, 0, 0) + "com.apple.iTunes".toByteArray(Charsets.ISO_8859_1)))
+            libre.write(caja("name", byteArrayOf(0, 0, 0, 0) + NOMBRE_MARCA.toByteArray(Charsets.ISO_8859_1)))
+            libre.write(dato(1, marca.toByteArray(Charsets.UTF_8)))
+            ilst.write(caja("----", libre.toByteArray()))
+        }
 
         val hdlr = caja(
             "hdlr",
