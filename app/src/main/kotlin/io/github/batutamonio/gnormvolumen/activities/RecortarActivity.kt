@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.WindowManager
+import android.widget.SeekBar
 import io.github.batutamonio.gnormvolumen.R
 import io.github.batutamonio.gnormvolumen.databinding.ActivityRecortarBinding
 import io.github.batutamonio.gnormvolumen.extensions.config
@@ -56,13 +57,17 @@ class RecortarActivity : SimpleActivity() {
     private var inicio = 0L
     private var fin = 0L
     private var guardando = false
+    /** El dedo está sobre el deslizador: no se mueve solo mientras suena. */
+    private var arrastrando = false
 
     private val tictac = object : Runnable {
         override fun run() {
             val r = reproductor ?: return
             if (sonando && preparado) {
-                posicion = r.currentPosition.toLong().coerceIn(0, duracion)
-                pintarPosicion()
+                if (!arrastrando) {
+                    posicion = r.currentPosition.toLong().coerceIn(0, duracion)
+                    pintarPosicion()
+                }
                 principal.postDelayed(this, 50)
             }
         }
@@ -97,6 +102,26 @@ class RecortarActivity : SimpleActivity() {
             pintar()
         }
         binding.recortarGuardar.setOnClickListener { guardar() }
+        binding.recortarDeslizador.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(barra: SeekBar, valor: Int, delUsuario: Boolean) {
+                if (!delUsuario) return
+                posicion = valor.toLong().coerceIn(0, duracion)
+                binding.recortarPosicion.text = tiempoPreciso(posicion)
+            }
+
+            override fun onStartTrackingTouch(barra: SeekBar) {
+                arrastrando = true
+            }
+
+            override fun onStopTrackingTouch(barra: SeekBar) {
+                arrastrando = false
+                val r = reproductor ?: return
+                if (!preparado) return
+                posicion = barra.progress.toLong().coerceIn(0, duracion)
+                r.seekTo(posicion, MediaPlayer.SEEK_CLOSEST)
+                pintar()
+            }
+        })
 
         // Datos del archivo en segundo plano: si cambia antes de guardar, no se toca
         ensureBackgroundThread {
@@ -125,6 +150,9 @@ class RecortarActivity : SimpleActivity() {
         binding.recortarToolbar.setNavigationOnClickListener { if (!onBackPressedCompat()) finish() }
         updateTextColors(binding.recortarCoordinator)
         binding.recortarBarra.progressTintList = ColorStateList.valueOf(getProperPrimaryColor())
+        binding.recortarDeslizador.progressTintList = ColorStateList.valueOf(getProperPrimaryColor())
+        binding.recortarDeslizador.thumbTintList = ColorStateList.valueOf(getProperPrimaryColor())
+        binding.recortarDeslizador.progressBackgroundTintList = ColorStateList.valueOf(getProperTextColor())
         binding.recortarBarra.progressBackgroundTintList = ColorStateList.valueOf(getProperTextColor())
         pintar()
     }
@@ -300,6 +328,10 @@ class RecortarActivity : SimpleActivity() {
 
     private fun pintarPosicion() {
         binding.recortarPosicion.text = tiempoPreciso(posicion)
+        val barra = binding.recortarDeslizador
+        val maximo = duracion.coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
+        if (barra.max != maximo) barra.max = maximo
+        if (!arrastrando) barra.progress = posicion.coerceIn(0, maximo.toLong()).toInt()
     }
 
     private fun pintar() {
@@ -322,6 +354,7 @@ class RecortarActivity : SimpleActivity() {
             it.isEnabled = activos
             pintarPildora(it, false)
         }
+        binding.recortarDeslizador.isEnabled = activos
         binding.recortarGuardar.isEnabled = sePuedeGuardar()
         pintarPildora(binding.recortarGuardar, true)
     }

@@ -149,6 +149,7 @@
     <string name="recortar">Recortar</string>
     <string name="cerrar">Cerrar</string>
     <string name="duracion_x">Duración: %s</string>
+    <string name="posicion">Posición</string>
     <string name="menos_un_segundo">−1 s</string>
     <string name="mas_un_segundo">+1 s</string>
     <string name="reproducir">Reproducir</string>

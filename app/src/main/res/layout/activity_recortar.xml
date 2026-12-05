@@ -75,6 +75,16 @@
                     android:gravity="center"
                     android:textSize="44sp" />
 
+                <!-- Deslizador para ir rápido a cualquier punto -->
+                <SeekBar
+                    android:id="@+id/recortar_deslizador"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/medium_margin"
+                    android:contentDescription="@string/posicion"
+                    android:paddingTop="@dimen/normal_margin"
+                    android:paddingBottom="@dimen/normal_margin" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
