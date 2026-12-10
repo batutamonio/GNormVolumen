@@ -7,5 +7,11 @@
     void showModdedAppWarning(org.fossify.commons.activities.BaseSimpleActivity);
 }
 
+# Fossify Commons no consulta otras apps: para la librería la app «Thank You» de Fossify nunca
+# está instalada, así que no lee ni escribe los colores compartidos entre apps Fossify
+-assumenosideeffects class org.fossify.commons.extensions.ContextKt {
+    boolean isThankYouInstalled(android.content.Context) return false;
+}
+
 # Los estados se guardan por nombre en la base de datos
 -keepclassmembers enum io.github.batutamonio.gnormvolumen.models.** { *; }

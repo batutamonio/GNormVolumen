@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sustituye al valor de la librería Fossify: así no muestra el aviso automático de donar ni de valorar la app -->
+    <bool name="is_paid_app">true</bool>
+</resources>
