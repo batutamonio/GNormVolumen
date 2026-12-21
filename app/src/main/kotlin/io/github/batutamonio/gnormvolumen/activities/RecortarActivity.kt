@@ -244,6 +244,7 @@ class RecortarActivity : SimpleActivity() {
             }
             r.start()
             sonando = true
+            principal.removeCallbacks(tictac)
             principal.post(tictac)
             pintar()
         }

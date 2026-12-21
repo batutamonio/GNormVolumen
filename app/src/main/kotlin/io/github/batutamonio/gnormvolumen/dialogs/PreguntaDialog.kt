@@ -12,6 +12,8 @@ class PreguntaDialog(
     mensaje: String,
     si: String,
     no: String,
+    /** Si es true, cerrar el diálogo con atrás o tocando fuera equivale a pulsar [no]. */
+    cerrarEsNo: Boolean = false,
     respuesta: (Boolean) -> Unit
 ) {
     init {
@@ -20,6 +22,7 @@ class PreguntaDialog(
         activity.getAlertDialogBuilder()
             .setPositiveButton(si) { _, _ -> respuesta(true) }
             .setNegativeButton(no) { _, _ -> respuesta(false) }
+            .apply { if (cerrarEsNo) setOnCancelListener { respuesta(false) } }
             .apply {
                 activity.setupDialogStuff(vista.root, this, titleText = titulo)
             }

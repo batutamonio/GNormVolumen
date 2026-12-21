@@ -207,7 +207,8 @@ class CarpetaActivity : SimpleActivity() {
             titulo = nombreCarpeta,
             mensaje = getString(R.string.carpeta_sin_acceso),
             si = getString(R.string.elegir_de_nuevo),
-            no = getString(R.string.cancelar)
+            no = getString(R.string.cancelar),
+            cerrarEsNo = true
         ) { elegir ->
             if (!elegir) {
                 if (modo == Modo.CARGANDO) finish()

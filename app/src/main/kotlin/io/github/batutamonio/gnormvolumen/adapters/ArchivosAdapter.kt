@@ -100,6 +100,7 @@ class ArchivosAdapter(
             b.archivoCasilla.isChecked = r.elegido
             b.archivoCasilla.setOnCheckedChangeListener { _, marcado ->
                 r.elegido = marcado
+                b.archivoValor.text = if (marcado) context.getString(R.string.estado_pendiente) else ""
                 alMarcar(r)
             }
             b.archivoValor.text = if (r.elegido) context.getString(R.string.estado_pendiente) else ""
